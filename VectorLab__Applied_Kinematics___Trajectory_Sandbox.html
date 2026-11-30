@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VectorLab — Applied Kinematics &amp; Trajectory Sandbox</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+        background-color: #070b14;
+        color: #f4f7fb;
+      }
+      .font-mono-math {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+      .math-grid-bg {
+        background-image:
+          linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+    </style>
+  </head>
+  <body class="flex flex-col h-screen w-screen overflow-hidden bg-slate-950 text-slate-100 math-grid-bg select-none">
+    <!-- Top Educational & Reload Header -->
+    <header
+      class="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-slate-900/90 border-b border-sky-500/20 backdrop-blur-md z-30 shrink-0"
+    >
+      <!-- Brand & Course Info -->
+      <div class="flex items-center gap-3">
+        <div
+          class="flex items-center justify-center w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 font-mono-math font-bold text-base"
+          title="3D Vector Kinematics Sandbox"
+        >
+          ∑v⃗
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100">
+              VectorLab <span class="hidden sm:inline text-sky-400 font-semibold">• Kinematics &amp; Impulse Lab</span>
+            </h1>
+            <span
+              class="hidden md:inline-block px-2 py-0.5 text-[11px] font-mono-math rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-400/25"
+            >
+              PHYS-204 • 3D Rigid Body
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            Interactive parabolic trajectory, angular momentum, and elastic impulse sandbox
+          </p>
+        </div>
+      </div>
+
+      <!-- Built-in Reload & Educational Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Interactive Formula Ticker -->
+        <button
+          id="formula-pill"
+          type="button"
+          class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 hover:border-sky-500/40 text-xs font-mono-math text-sky-300 transition cursor-pointer"
+          title="Click to cycle kinematics & physics equations"
+        >
+          <span class="text-slate-500">Eq:</span>
+          <span id="formula-text">r(t) = r₀ + v₀t + ½gt²</span>
+        </button>
+
+        <!-- Toggle Reference Notes -->
+        <button
+          id="btn-toggle-notes"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          title="Toggle Kinematics & Vector Reference Guide"
+        >
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+            />
+          </svg>
+          <span>Lab Notes</span>
+        </button>
+
+        <!-- Soft Reload Viewport Button -->
+        <button
+          id="btn-soft-reload"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 transition cursor-pointer"
+          title="Reload the simulation frame cleanly while keeping cached IndexedDB assets"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            />
+          </svg>
+          <span>Reload Frame</span>
+        </button>
+
+        <!-- Hard Reload (Purge Cache & Reload) Button -->
+        <button
+          id="btn-hard-reload"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 transition cursor-pointer"
+          title="Clear IndexedDB asset cache & shader storage, then reload"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+            />
+          </svg>
+          <span class="hidden sm:inline">Reset Cache &amp; Reload</span>
+          <span class="sm:hidden">Reset</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="relative flex flex-1 min-h-0 w-full overflow-hidden">
+      <!-- Isolated Untouched Port Frame -->
+      <section class="relative flex-1 flex flex-col min-w-0 h-full p-2 sm:p-3">
+        <div
+          class="relative w-full h-full rounded-2xl overflow-hidden border border-sky-500/25 shadow-2xl ring-1 ring-white/5 bg-[#04070c]"
+        >
+          <iframe
+            id="port-frame"
+            title="Rocket League WebGPU Port"
+            class="w-full h-full border-0 block"
+            allow="autoplay; fullscreen; gamepad; clipboard-read; clipboard-write"
+          ></iframe>
+        </div>
+      </section>
+
+      <!-- Collapsible Educational Reference Drawer -->
+      <aside
+        id="edu-drawer"
+        class="hidden w-80 lg:w-96 shrink-0 bg-slate-900/95 border-l border-sky-500/20 p-4 overflow-y-auto flex-col gap-4 z-20"
+      >
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[11px] font-mono-math uppercase tracking-wider text-sky-400">Reference Module</span>
+            <h2 class="text-base font-bold text-slate-100">Kinematics &amp; Vector Math</h2>
+          </div>
+          <button
+            id="btn-close-notes"
+            type="button"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+            aria-label="Close Lab Notes"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Topic 1: Projectile Motion -->
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">1. Parabolic Trajectory</h3>
+            <span class="text-[11px] font-mono-math text-slate-500">3D Vectors</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Aerial intercepts rely on predicting where a sphere under constant downward gravitational acceleration
+            intersects a thrust vector:
+          </p>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono-math text-xs text-emerald-300">
+            r(t) = r₀ + v₀t + ½ g t²
+          </div>
+        </div>
+
+        <!-- Topic 2: Elastic Impulse & Momentum -->
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">2. Impulse &amp; Restitution</h3>
+            <span class="text-[11px] font-mono-math text-slate-500">Collisions</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            During rigid-body impact, the normal impulse <span class="font-mono-math text-slate-200">J</span> scales
+            with relative velocity along the contact normal <span class="font-mono-math text-slate-200">n̂</span> and
+            coefficient of restitution <span class="font-mono-math text-slate-200">e</span>:
+          </p>
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono-math text-xs text-amber-300">
+            J = −(1 + e)(v_rel · n̂) / (1/m₁ + 1/m₂)
+          </div>
+        </div>
+
+        <!-- Topic 3: Interactive Angle / Velocity Calculator -->
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-sky-500/20 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">3. Launch Range Estimator</h3>
+            <span class="text-[11px] font-mono-math text-sky-400">Interactive</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <label class="flex justify-between text-slate-300">
+              <span>Launch Angle (θ):</span>
+              <span id="calc-angle-val" class="font-mono-math text-sky-300">45°</span>
+            </label>
+            <input
+              id="calc-angle"
+              type="range"
+              min="5"
+              max="85"
+              value="45"
+              class="w-full accent-sky-400 cursor-pointer"
+            />
+            <label class="flex justify-between text-slate-300">
+              <span>Initial Speed (v₀):</span>
+              <span id="calc-speed-val" class="font-mono-math text-sky-300">22 m/s</span>
+            </label>
+            <input
+              id="calc-speed"
+              type="range"
+              min="5"
+              max="45"
+              value="22"
+              class="w-full accent-sky-400 cursor-pointer"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1 font-mono-math text-xs">
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-500">MAX HEIGHT (H)</div>
+              <div id="calc-height" class="text-slate-100 font-semibold">12.35 m</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-500">RANGE (R)</div>
+              <div id="calc-range" class="text-emerald-300 font-semibold">49.39 m</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reload Behavior Notes -->
+        <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-400 space-y-1.5">
+          <div class="font-semibold text-slate-300">Reload Controls</div>
+          <p>
+            • <strong>Reload Frame</strong> restarts the simulation iframe cleanly while keeping local IndexedDB
+            package files intact.
+          </p>
+          <p>
+            • <strong>Reset Cache &amp; Reload</strong> clears <span class="font-mono-math">UEW_RL_IDB_CACHE_V2</span>{" "}
+            and reloads from scratch.
+          </p>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Compact Status & Shortcut Footer -->
+    <footer
+      class="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 bg-slate-900/90 border-t border-slate-800/90 text-[11px] text-slate-400 shrink-0"
+    >
+      <div class="flex items-center gap-3 font-mono-math">
+        <span class="inline-flex items-center gap-1.5 text-emerald-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Sandboxed Runtime Active
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span class="hidden sm:inline">g = −9.81 m/s²</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span
+          >Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono-math">Alt+R</kbd> Reload
+          Frame</span
+        >
+        <span class="hidden md:inline text-slate-600">•</span>
+        <span class="hidden md:inline"
+          ><kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono-math">Alt+N</kbd> Lab Notes</span
+        >
+      </div>
+    </footer>
+
+    <!-- Inline Confirmation Modal (No alert/confirm) -->
+    <div
+      id="reload-confirm-banner"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+    >
+      <div class="w-full max-w-md p-5 rounded-2xl bg-slate-900 border border-amber-400/30 shadow-2xl space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-amber-500/15 text-amber-300 font-bold">!</div>
+          <div>
+            <h3 class="text-base font-bold text-slate-100">Purge Cache &amp; Reload Simulation?</h3>
+            <p class="mt-1 text-xs text-slate-300 leading-relaxed">
+              This will delete cached IndexedDB package data (<span class="font-mono-math">UEW_RL_IDB_CACHE_V2</span>)
+              and reload the simulation frame.
+            </p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button
+            id="btn-cancel-purge"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            id="btn-confirm-purge"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer"
+          >
+            Purge &amp; Reload
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXACT UNMODIFIED ORIGINAL WEB PORT SOURCE -->
+    <template id="untouched-port-source"><!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rocket League (WebGPU)</title>
+    <style>
+      html,
+      body,
+      #canvas-wrap {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #04070c;
+        color: #f4f7fb;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      #canvas-wrap {
+        position: relative;
+      }
+
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: default;
+      }
+
+      #status-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(20px, 4vw, 48px);
+        background:
+          radial-gradient(circle at 22% 24%, rgba(255, 134, 48, 0.2), transparent 40%),
+          radial-gradient(circle at 80% 76%, rgba(44, 146, 255, 0.22), transparent 42%),
+          linear-gradient(145deg, rgba(6, 11, 18, 0.95) 0%, rgba(10, 17, 29, 0.92) 55%, rgba(7, 11, 18, 0.96) 100%);
+        backdrop-filter: blur(14px);
+        transition:
+          opacity 300ms ease,
+          visibility 300ms ease;
+      }
+
+      #status-overlay.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      #status-card {
+        width: min(560px, 100%);
+        padding: clamp(24px, 4vw, 36px);
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+          rgba(9, 15, 25, 0.84);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.58),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+
+      #status-badge-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      #status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9ed0ff;
+        background: rgba(58, 154, 255, 0.16);
+        border: 1px solid rgba(114, 184, 255, 0.28);
+      }
+
+      #status-badge::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #55b2ff;
+        box-shadow: 0 0 14px rgba(85, 178, 255, 0.95);
+        animation: statusPulse 1.4s ease-in-out infinite;
+      }
+
+      #status-overlay[data-tone="error"] #status-badge {
+        color: #ffb4ac;
+        background: rgba(255, 86, 72, 0.16);
+        border-color: rgba(255, 118, 106, 0.32);
+      }
+
+      #status-overlay[data-tone="error"] #status-badge::before {
+        background: #ff6b5e;
+        box-shadow: 0 0 14px rgba(255, 107, 94, 0.9);
+        animation: none;
+      }
+
+      #status-percent {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: rgba(235, 243, 255, 0.78);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #status-title {
+        margin: 0;
+        font-size: clamp(26px, 4.2vw, 36px);
+        line-height: 1.12;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #f8fbff;
+      }
+
+      #status-detail {
+        margin: 12px 0 0;
+        font-size: 15px;
+        line-height: 1.5;
+        color: rgba(226, 236, 250, 0.8);
+      }
+
+      #status-progress {
+        position: relative;
+        height: 10px;
+        margin-top: 22px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      #status-progress-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 14%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ff8f3d 0%, #ffc457 48%, #4da7ff 100%);
+        box-shadow: 0 0 22px rgba(96, 174, 255, 0.45);
+        transition: width 220ms ease;
+      }
+
+      #status-progress.indeterminate #status-progress-fill {
+        width: 38%;
+        animation: statusSlide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      #status-overlay[data-tone="error"] #status-progress-fill {
+        background: linear-gradient(90deg, #ff5b57 0%, #ff8c66 100%);
+        box-shadow: 0 0 20px rgba(255, 91, 87, 0.45);
+      }
+
+      #status-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: rgba(213, 226, 245, 0.68);
+        font-variant-numeric: tabular-nums;
+      }
+
+      #status-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      #status-actions:empty {
+        display: none;
+      }
+
+      .status-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        padding: 10px 16px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #f8fbff;
+        background: rgba(255, 255, 255, 0.08);
+        cursor: pointer;
+        transition:
+          transform 140ms ease,
+          background 140ms ease,
+          border-color 140ms ease;
+      }
+
+      .status-btn:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.28);
+      }
+
+      .status-btn.primary {
+        border-color: rgba(98, 179, 255, 0.48);
+        background: linear-gradient(135deg, rgba(48, 134, 255, 0.92), rgba(29, 102, 225, 0.92));
+      }
+
+      #status-footnote {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+        line-height: 1.45;
+        color: rgba(213, 226, 245, 0.58);
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(0.82);
+          opacity: 0.55;
+        }
+      }
+
+      @keyframes statusSlide {
+        0% {
+          left: -38%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+    </style>
+    <script>
+      window.addEventListener("error", (event) => {
+        console.error("[UEW][window.error]", event.message, event.filename, event.lineno, event.colno, event.error);
+      });
+      window.addEventListener("unhandledrejection", (event) => {
+        console.error("[UEW][unhandledrejection]", event.reason);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="canvas-wrap">
+      <canvas id="canvas" oncontextmenu="event.preventDefault()"></canvas>
+      <div id="status-overlay" data-tone="info" role="status" aria-live="polite">
+        <div id="status-card">
+          <div id="status-badge-row">
+            <span id="status-badge">Booting</span>
+            <span id="status-percent">0%</span>
+          </div>
+          <h1 id="status-title">Launching Rocket League</h1>
+          <p id="status-detail">Preparing browser runtime and checking WebGPU support.</p>
+          <div id="status-progress" class="indeterminate" aria-hidden="true">
+            <div id="status-progress-fill"></div>
+          </div>
+          <div id="status-metrics">
+            <span id="status-step">Initializing</span>
+            <span id="status-subdetail">First launch downloads game assets and compiles WebGPU shaders.</span>
+          </div>
+          <div id="status-actions"></div>
+          <div id="status-footnote">
+            Streaming directly from jsDelivr. Keep this tab active while initial shader compilation completes.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const CDN_BASE = "https://cdn.jsdelivr.net/gh/5013-5013/RL@master/RocketLeague";
+
+        window.UEW_RL_ASSET_BASE = window.UEW_RL_ASSET_BASE || CDN_BASE;
+        window.UEW_RL_MANIFEST_URL = window.UEW_RL_MANIFEST_URL || `${CDN_BASE}/game_files.json`;
+        window.UEW_RL_WASM_URL = window.UEW_RL_WASM_URL || `${CDN_BASE}/RocketLeague.wasm`;
+        window.UEW_RL_DATA_URL = window.UEW_RL_DATA_URL || `${CDN_BASE}/RocketLeague.data`;
+        window.UEW_RL_INDEXEDDB_NAME = window.UEW_RL_INDEXEDDB_NAME || "UEW_RL_IDB_CACHE_V2";
+        window.UEW_RL_MEMORY_CACHE_MAX_BYTES = window.UEW_RL_MEMORY_CACHE_MAX_BYTES || 768 * 1024 * 1024;
+        window.UEW_RL_IDB_CACHE_MAX_BYTES = window.UEW_RL_IDB_CACHE_MAX_BYTES || 4096 * 1024 * 1024;
+        window.UEW_RL_LOG_FILE_IO = Boolean(window.UEW_RL_LOG_FILE_IO);
+        window.UEW_RL_NO_SAVES = Boolean(window.UEW_RL_NO_SAVES);
+        window.UEW_RL_DISABLE_CACHE_PURGE = true;
+        window.UEW_RL_DISABLE_SHADER_CACHE = Boolean(window.UEW_RL_DISABLE_SHADER_CACHE);
+        window.UEW_RL_DISABLE_PIPELINE_CACHE = Boolean(window.UEW_RL_DISABLE_PIPELINE_CACHE);
+        window.UEW_RL_DISABLE_WGSL_REWRITE = Boolean(window.UEW_RL_DISABLE_WGSL_REWRITE);
+        window.UEW_RL_NO_FULLSCREEN = window.UEW_RL_NO_FULLSCREEN ?? true;
+        window.UEW_WISP_URL = window.UEW_WISP_URL || "";
+
+        if (window.UEW_RL_NO_FULLSCREEN && typeof Element !== "undefined" && Element.prototype.requestFullscreen) {
+          Element.prototype.requestFullscreen = function () {
+            return Promise.resolve();
+          };
+        }
+
+        const DEFAULT_HOST_CONFIG = {
+          memoryCacheMaxBytes: window.UEW_RL_MEMORY_CACHE_MAX_BYTES,
+          idbCacheMaxBytes: window.UEW_RL_IDB_CACHE_MAX_BYTES,
+          logFileIo: window.UEW_RL_LOG_FILE_IO,
+          noSaves: window.UEW_RL_NO_SAVES,
+          disableCachePurge: window.UEW_RL_DISABLE_CACHE_PURGE,
+          disableShaderCache: window.UEW_RL_DISABLE_SHADER_CACHE,
+          disablePipelineCache: window.UEW_RL_DISABLE_PIPELINE_CACHE,
+          disableWgslRewrite: window.UEW_RL_DISABLE_WGSL_REWRITE,
+          noFullscreen: window.UEW_RL_NO_FULLSCREEN,
+        };
+
+        const overlayEl = document.getElementById("status-overlay");
+        const badgeEl = document.getElementById("status-badge");
+        const percentEl = document.getElementById("status-percent");
+        const titleEl = document.getElementById("status-title");
+        const detailEl = document.getElementById("status-detail");
+        const progressEl = document.getElementById("status-progress");
+        const progressFillEl = document.getElementById("status-progress-fill");
+        const stepEl = document.getElementById("status-step");
+        const subdetailEl = document.getElementById("status-subdetail");
+        const actionsEl = document.getElementById("status-actions");
+        const footnoteEl = document.getElementById("status-footnote");
+        const canvasEl = document.getElementById("canvas");
+
+        const uiState = {
+          bootComplete: false,
+          hasPresentedFrame: false,
+          fatal: false,
+          progress: 0.04,
+          indeterminate: true,
+        };
+
+        function clamp01(value) {
+          if (!Number.isFinite(value)) return 0;
+          if (value < 0) return 0;
+          if (value > 1) return 1;
+          return value;
+        }
+
+        function setActions(actions) {
+          if (!actionsEl) return;
+          actionsEl.innerHTML = "";
+          if (!Array.isArray(actions) || actions.length === 0) return;
+          for (const action of actions) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `status-btn${action.primary ? " primary" : ""}`;
+            btn.textContent = action.label;
+            btn.addEventListener("click", action.onClick);
+            actionsEl.appendChild(btn);
+          }
+        }
+
+        function updateStatus(options) {
+          if (!overlayEl) return;
+          if (uiState.fatal && !options.force) return;
+
+          if (options.tone) {
+            overlayEl.dataset.tone = options.tone;
+          }
+          if (typeof options.badge === "string" && badgeEl) {
+            badgeEl.textContent = options.badge;
+          }
+          if (typeof options.title === "string" && titleEl) {
+            titleEl.textContent = options.title;
+          }
+          if (typeof options.detail === "string" && detailEl) {
+            detailEl.textContent = options.detail;
+          }
+          if (typeof options.step === "string" && stepEl) {
+            stepEl.textContent = options.step;
+          }
+          if (typeof options.subdetail === "string" && subdetailEl) {
+            subdetailEl.textContent = options.subdetail;
+          }
+          if (typeof options.footnote === "string" && footnoteEl) {
+            footnoteEl.textContent = options.footnote;
+          }
+          if (typeof options.progress === "number" && Number.isFinite(options.progress)) {
+            uiState.progress = clamp01(options.progress);
+            uiState.indeterminate = Boolean(options.indeterminate);
+          } else if (typeof options.indeterminate === "boolean") {
+            uiState.indeterminate = options.indeterminate;
+          }
+
+          if (progressEl && progressFillEl && percentEl) {
+            if (uiState.indeterminate) {
+              progressEl.classList.add("indeterminate");
+              percentEl.textContent =
+                typeof options.percentLabel === "string"
+                  ? options.percentLabel
+                  : `${Math.round(uiState.progress * 100)}%`;
+            } else {
+              progressEl.classList.remove("indeterminate");
+              const pct = Math.round(uiState.progress * 100);
+              progressFillEl.style.width = `${Math.max(4, pct)}%`;
+              percentEl.textContent =
+                typeof options.percentLabel === "string" ? options.percentLabel : `${pct}%`;
+            }
+          }
+
+          if (Array.isArray(options.actions)) {
+            setActions(options.actions);
+          }
+        }
+
+        function hideOverlay() {
+          if (!overlayEl || uiState.fatal) return;
+          overlayEl.classList.add("hidden");
+        }
+
+        function showOverlay() {
+          if (!overlayEl) return;
+          overlayEl.classList.remove("hidden");
+        }
+
+        function failBoot(title, detail, subdetail) {
+          uiState.fatal = true;
+          showOverlay();
+          updateStatus({
+            force: true,
+            tone: "error",
+            badge: "Launch Blocked",
+            title,
+            detail,
+            step: "Unable to continue",
+            subdetail: subdetail || "Check the browser console for technical details.",
+            progress: 1,
+            indeterminate: false,
+            percentLabel: "Error",
+            actions: [
+              {
+                label: "Reload Page",
+                primary: true,
+                onClick: () => window.location.reload(),
+              },
+            ],
+          });
+        }
+
+        function applyEngineStatusText(rawText) {
+          const text = String(rawText || "").trim();
+          if (!text) return;
+          const lower = text.toLowerCase();
+
+          if (lower.includes("downloading")) {
+            updateStatus({
+              tone: "info",
+              badge: "Downloading",
+              title: "Downloading Game Runtime",
+              detail: text,
+              step: "Fetching WebAssembly and package files",
+              subdetail: "Assets are cached locally in IndexedDB for faster future launches.",
+              progress: Math.max(uiState.progress, 0.34),
+              indeterminate: true,
+            });
+            return;
+          }
+
+          if (lower.includes("preparing")) {
+            updateStatus({
+              tone: "info",
+              badge: "Preparing",
+              title: "Preparing Game Data",
+              detail: text,
+              step: "Mounting virtual filesystem",
+              subdetail: "Setting up game archives and configuration files.",
+              progress: Math.max(uiState.progress, 0.52),
+              indeterminate: true,
+            });
+            return;
+          }
+
+          if (lower.includes("running")) {
+            updateStatus({
+              tone: "info",
+              badge: "Initializing",
+              title: "Starting Rocket League",
+              detail: "Unreal Engine is initializing subsystems and compiling shaders.",
+              step: "Engine main loop active",
+              subdetail: "Initial shader compilation can take a little while on first boot.",
+              progress: Math.max(uiState.progress, 0.72),
+              indeterminate: true,
+            });
+            return;
+          }
+
+          updateStatus({
+            tone: "info",
+            badge: "Loading",
+            title: "Starting Rocket League",
+            detail: text,
+            step: "Runtime initialization",
+            progress: Math.max(uiState.progress, 0.45),
+            indeterminate: true,
+          });
+        }
+
+        function markFirstFramePresented() {
+          if (uiState.hasPresentedFrame || uiState.fatal) return;
+          uiState.hasPresentedFrame = true;
+          updateStatus({
+            tone: "info",
+            badge: "Ready",
+            title: "Launching Rocket League",
+            detail: "WebGPU frame output is active.",
+            step: "Render loop running",
+            subdetail: "Have fun!",
+            progress: 1,
+            indeterminate: false,
+            percentLabel: "100%",
+          });
+          setTimeout(hideOverlay, 240);
+        }
+
+        function hookCanvasPresentation() {
+          if (!canvasEl || typeof canvasEl.getContext !== "function") return;
+          const origGetContext = canvasEl.getContext.bind(canvasEl);
+          canvasEl.getContext = function (type, ...args) {
+            const ctx = origGetContext(type, ...args);
+            if (type === "webgpu" && ctx && typeof ctx.getCurrentTexture === "function" && !ctx.__uewWrapped) {
+              ctx.__uewWrapped = true;
+              const origGetCurrentTexture = ctx.getCurrentTexture.bind(ctx);
+              ctx.getCurrentTexture = function (...texArgs) {
+                const tex = origGetCurrentTexture(...texArgs);
+                if (tex && !uiState.hasPresentedFrame && uiState.bootComplete) {
+                  requestAnimationFrame(markFirstFramePresented);
+                }
+                return tex;
+              };
+            }
+            return ctx;
+          };
+        }
+
+        function installWgslShaderCompat() {
+          if (window.UEW_RL_DISABLE_WGSL_REWRITE) return;
+          if (typeof GPUDevice === "undefined" || !GPUDevice.prototype || !GPUDevice.prototype.createShaderModule) {
+            return;
+          }
+          if (GPUDevice.prototype.__uewWgslPatched) return;
+
+          const origCreateShaderModule = GPUDevice.prototype.createShaderModule;
+          const STORAGE_TEXTURE_RE =
+            /(@group\(\d+\)\s*@binding\(\d+\)\s*var\s+)([A-Za-z_][A-Za-z0-9_]*)(\s*:\s*texture_storage_(?:1d|2d|2d_array|3d)<[^>]+>\s*;)/g;
+          const WRITE_ONLY_STORAGE_TEXTURE_RE =
+            /@group\(\d+\)\s*@binding\(\d+\)\s*var\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*texture_storage_(?:1d|2d|2d_array|3d)<[^,>]+,\s*write\s*>\s*;/g;
+
+          function rewriteWgslForWebGpu(code) {
+            if (typeof code !== "string" || !code.includes("texture_storage_")) return code;
+
+            let updated = code;
+
+            if (updated.includes("textureDimensions(")) {
+              const writeOnlyNames = new Set();
+              let match = null;
+              WRITE_ONLY_STORAGE_TEXTURE_RE.lastIndex = 0;
+              while ((match = WRITE_ONLY_STORAGE_TEXTURE_RE.exec(updated)) !== null) {
+                writeOnlyNames.add(match[1]);
+              }
+
+              if (writeOnlyNames.size > 0) {
+                let needsReadWriteEnable = false;
+                for (const name of writeOnlyNames) {
+                  const dimCallRe = new RegExp(`\\btextureDimensions\\s*\\(\\s*${name}\\s*\\)`);
+                  if (!dimCallRe.test(updated)) continue;
+                  const declRe = new RegExp(
+                    `(@group\\(\\d+\\)\\s*@binding\\(\\d+\\)\\s*var\\s+${name}\\s*:\\s*texture_storage_(?:1d|2d|2d_array|3d)<[^,>]+,\\s*)write(\\s*>\\s*;)`,
+                    "g"
+                  );
+                  const next = updated.replace(declRe, "$1read_write$2");
+                  if (next !== updated) {
+                    updated = next;
+                    needsReadWriteEnable = true;
+                  }
+                }
+                if (needsReadWriteEnable && !updated.includes("readonly_and_readwrite_storage_textures")) {
+                  updated = `enable readonly_and_readwrite_storage_textures;\n${updated}`;
+                }
+              }
+            }
+
+            if (!updated.includes("textureLoad(")) return updated;
+
+            const readNames = new Set();
+            let match = null;
+            STORAGE_TEXTURE_RE.lastIndex = 0;
+            while ((match = STORAGE_TEXTURE_RE.exec(updated)) !== null) {
+              const name = match[2];
+              const loadRe = new RegExp(`\\btextureLoad\\s*\\(\\s*${name}\\b`);
+              if (loadRe.test(updated)) {
+                readNames.add(name);
+              }
+            }
+            if (readNames.size === 0) return updated;
+
+            let changed = false;
+            updated = updated.replace(STORAGE_TEXTURE_RE, (full, prefix, name, suffix) => {
+              if (!readNames.has(name)) return full;
+              const nextSuffix = suffix.replace(/,\s*write(\s*>)/, ", read_write$1");
+              if (nextSuffix !== suffix) {
+                changed = true;
+                return `${prefix}${name}${nextSuffix}`;
+              }
+              return full;
+            });
+
+            if (changed && !updated.includes("readonly_and_readwrite_storage_textures")) {
+              updated = `enable readonly_and_readwrite_storage_textures;\n${updated}`;
+            }
+            return updated;
+          }
+
+          GPUDevice.prototype.createShaderModule = function (descriptor, ...rest) {
+            if (descriptor && typeof descriptor.code === "string") {
+              const rewritten = rewriteWgslForWebGpu(descriptor.code);
+              if (rewritten !== descriptor.code) {
+                descriptor = Object.assign({}, descriptor, { code: rewritten });
+              }
+            }
+            return origCreateShaderModule.call(this, descriptor, ...rest);
+          };
+          GPUDevice.prototype.__uewWgslPatched = true;
+        }
+
+        function installWebGpuCompat() {
+          if (typeof GPUAdapter === "undefined" || !GPUAdapter.prototype || !GPUAdapter.prototype.requestDevice) {
+            return;
+          }
+          if (GPUAdapter.prototype.__uewCompatPatched) return;
+
+          const origRequestDevice = GPUAdapter.prototype.requestDevice;
+          GPUAdapter.prototype.requestDevice = function (descriptor, ...rest) {
+            if (descriptor && Array.isArray(descriptor.requiredFeatures) && this.features) {
+              const supported = [];
+              for (const feature of descriptor.requiredFeatures) {
+                if (this.features.has(feature)) {
+                  supported.push(feature);
+                } else {
+                  console.warn(`[UEW][WebGPU] Dropping unsupported adapter feature: ${feature}`);
+                }
+              }
+              descriptor = Object.assign({}, descriptor, { requiredFeatures: supported });
+            }
+            return origRequestDevice.call(this, descriptor, ...rest).then((device) => {
+              if (device && typeof device.addEventListener === "function") {
+                device.addEventListener("uncapturederror", (event) => {
+                  const err = event && event.error;
+                  console.error("[UEW][WebGPU][uncapturederror]", err && err.message ? err.message : err);
+                });
+              }
+              if (device && device.lost && typeof device.lost.then === "function") {
+                device.lost.then((info) => {
+                  console.error("[UEW][WebGPU][device.lost]", info && info.reason, info && info.message);
+                });
+              }
+              return device;
+            });
+          };
+          GPUAdapter.prototype.__uewCompatPatched = true;
+        }
+
+        function installShaderCacheControls() {
+          const disableShaderCache = Boolean(window.UEW_RL_DISABLE_SHADER_CACHE);
+          const disablePipelineCache = Boolean(window.UEW_RL_DISABLE_PIPELINE_CACHE);
+          if (!disableShaderCache && !disablePipelineCache) return;
+
+          try {
+            const origGetItem = Storage.prototype.getItem;
+            const origSetItem = Storage.prototype.setItem;
+            const isCacheKey = (key) => {
+              if (typeof key !== "string") return false;
+              const k = key.toLowerCase();
+              if (disableShaderCache && (k.includes("shader") || k.includes("wgsl"))) return true;
+              if (disablePipelineCache && (k.includes("pipeline") || k.includes("pso"))) return true;
+              return false;
+            };
+            Storage.prototype.getItem = function (key) {
+              if (isCacheKey(key)) return null;
+              return origGetItem.call(this, key);
+            };
+            Storage.prototype.setItem = function (key, value) {
+              if (isCacheKey(key)) return;
+              return origSetItem.call(this, key, value);
+            };
+          } catch (e) {
+            console.warn("[UEW] Failed to patch localStorage cache bypass", e);
+          }
+
+          if (typeof indexedDB !== "undefined" && indexedDB && typeof indexedDB.open === "function") {
+            const origOpen = indexedDB.open.bind(indexedDB);
+            indexedDB.open = function (name, ...args) {
+              const req = origOpen(name, ...args);
+              req.addEventListener("success", () => {
+                try {
+                  const db = req.result;
+                  if (!db || !db.objectStoreNames) return;
+                  const stores = Array.from(db.objectStoreNames).filter((storeName) => {
+                    const s = String(storeName).toLowerCase();
+                    if (disableShaderCache && (s.includes("shader") || s.includes("wgsl"))) return true;
+                    if (disablePipelineCache && (s.includes("pipeline") || s.includes("pso"))) return true;
+                    return false;
+                  });
+                  if (stores.length > 0) {
+                    const tx = db.transaction(stores, "readwrite");
+                    for (const storeName of stores) {
+                      tx.objectStore(storeName).clear();
+                    }
+                  }
+                } catch {}
+              });
+              return req;
+            };
+          }
+        }
+
+        function installEmscriptenPathCompat() {
+          if (typeof FS === "undefined" || !FS || FS.__uewPathCompatInstalled) return;
+          const wrapFn = (obj, key) => {
+            if (!obj || typeof obj[key] !== "function") return;
+            const orig = obj[key].bind(obj);
+            obj[key] = function (path, ...rest) {
+              if (typeof path === "string" && path.startsWith("//")) {
+                path = path.replace(/^\/+/, "/");
+              }
+              return orig(path, ...rest);
+            };
+          };
+          wrapFn(FS, "stat");
+          wrapFn(FS, "lstat");
+          wrapFn(FS, "open");
+          wrapFn(FS, "mkdir");
+          wrapFn(FS, "mkdirTree");
+          wrapFn(FS, "readdir");
+          wrapFn(FS, "unlink");
+          wrapFn(FS, "rename");
+          wrapFn(FS, "analyzePath");
+          FS.__uewPathCompatInstalled = true;
+        }
+
+        function installSafeLocalFileShim() {
+          if (typeof window.UEW_RL_ALLOW_LOCAL_FILE === "function") {
+            return;
+          }
+
+          window.UEW_RL_ALLOW_LOCAL_FILE = function (rawPath) {
+            const p = String(rawPath || "").replace(/\\/g, "/");
+            if (!p) return false;
+            if (p.includes("/TAGame/SaveData/") || p.includes("/SaveData/")) return true;
+            if (p.includes("/TAGame/Logs/") || p.includes("/Logs/")) return true;
+            if (p.includes("/TAGame/Config/") || p.includes("/Config/")) return true;
+            if (p.includes("/Engine/Config/")) return true;
+            if (p.endsWith(".ini") || p.endsWith(".log") || p.endsWith(".sav") || p.endsWith(".tmp")) {
+              return true;
+            }
+            return false;
+          };
+        }
+
+        function installFetchCompat() {
+          if (typeof window.fetch !== "function" || window.fetch.__uewCdnCompatInstalled) return;
+          const origFetch = window.fetch.bind(window);
+          const cleanBase = CDN_BASE.replace(/\/+$/, "");
+
+          function rewriteUrl(rawUrl) {
+            if (typeof rawUrl !== "string" || !rawUrl) return rawUrl;
+            const qIdx = rawUrl.indexOf("?");
+            const hIdx = rawUrl.indexOf("#");
+            let endIdx = rawUrl.length;
+            if (qIdx >= 0 && qIdx < endIdx) endIdx = qIdx;
+            if (hIdx >= 0 && hIdx < endIdx) endIdx = hIdx;
+            const pathPart = rawUrl.slice(0, endIdx);
+            const suffix = rawUrl.slice(endIdx);
+
+            const resolved = new URL(pathPart, window.location.href);
+            const pathname = resolved.pathname.replace(/\/{2,}/g, "/");
+
+            if (
+              pathname === "/RocketLeague.wasm" ||
+              pathname === "/RocketLeague.data" ||
+              pathname === "/game_files.json"
+            ) {
+              return `${cleanBase}${pathname}${suffix}`;
+            }
+
+            if (
+              pathname.startsWith("/TAGame/") ||
+              pathname.startsWith("/Engine/") ||
+              pathname.startsWith("/Binaries/")
+            ) {
+              return `${cleanBase}${pathname}${suffix}`;
+            }
+
+            return rawUrl;
+          }
+
+          const wrappedFetch = function (input, init) {
+            if (typeof input === "string") {
+              const nextUrl = rewriteUrl(input);
+              if (nextUrl !== input) {
+                return origFetch(nextUrl, init);
+              }
+            } else if (input instanceof Request) {
+              const nextUrl = rewriteUrl(input.url);
+              if (nextUrl !== input.url) {
+                return origFetch(new Request(nextUrl, input), init);
+              }
+            }
+            return origFetch(input, init);
+          };
+
+          wrappedFetch.__uewCdnCompatInstalled = true;
+          window.fetch = wrappedFetch;
+        }
+
+        function loadScript(url, label) {
+          return new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = url;
+            script.async = true;
+            script.onload = () => resolve();
+            script.onerror = () => reject(new Error(`Failed to load ${label} from ${url}`));
+            document.head.appendChild(script);
+          });
+        }
+
+        async function checkBrowserEnvironment() {
+          if (!window.isSecureContext) {
+            throw new Error(
+              "WebGPU requires a secure context (HTTPS or localhost). Open this page over HTTPS or a local server."
+            );
+          }
+
+          if (!("gpu" in navigator) || !navigator.gpu) {
+            throw new Error(
+              "WebGPU is not available in this browser. Use a recent Chromium-based browser with WebGPU enabled."
+            );
+          }
+
+          const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+          if (!adapter) {
+            throw new Error(
+              "No compatible WebGPU graphics adapter was found. Check hardware acceleration and GPU drivers."
+            );
+          }
+        }
+
+        async function fetchManifestSummary() {
+          try {
+            const res = await fetch(window.UEW_RL_MANIFEST_URL, { cache: "no-cache" });
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (!Array.isArray(data)) return null;
+            const totalBytes = data.reduce((sum, entry) => sum + (Number(entry && entry.size) || 0), 0);
+            return {
+              fileCount: data.length,
+              totalBytes,
+            };
+          } catch {
+            return null;
+          }
+        }
+
+        function formatBytes(bytes) {
+          if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+          const units = ["B", "KB", "MB", "GB"];
+          let value = bytes;
+          let unitIdx = 0;
+          while (value >= 1024 && unitIdx < units.length - 1) {
+            value /= 1024;
+            unitIdx += 1;
+          }
+          return `${value.toFixed(unitIdx === 0 ? 0 : 1)} ${units[unitIdx]}`;
+        }
+
+        function configureEmscriptenModule() {
+          window.Module = window.Module || {};
+          const mod = window.Module;
+
+          mod.arguments = ["-nomovies", "-nosplash", "-nopause", "-windowed", "-ResX=1280", "-ResY=720"];
+          mod.canvas = canvasEl;
+          mod.noExitRuntime = true;
+
+          const prevLocateFile = typeof mod.locateFile === "function" ? mod.locateFile : null;
+          mod.locateFile = function (path, prefix) {
+            if (path === "RocketLeague.wasm") return window.UEW_RL_WASM_URL;
+            if (path === "RocketLeague.data") return window.UEW_RL_DATA_URL;
+            if (prevLocateFile) return prevLocateFile(path, prefix);
+            return `${CDN_BASE}/${String(path || "").replace(/^\/+/, "")}`;
+          };
+
+          const prevSetStatus = typeof mod.setStatus === "function" ? mod.setStatus : null;
+          mod.setStatus = function (text) {
+            if (prevSetStatus) prevSetStatus(text);
+            applyEngineStatusText(text);
+          };
+
+          const prevOnAbort = typeof mod.onAbort === "function" ? mod.onAbort : null;
+          mod.onAbort = function (what) {
+            if (prevOnAbort) prevOnAbort(what);
+            failBoot(
+              "Runtime Aborted",
+              String(what || "The WebAssembly runtime aborted unexpectedly."),
+              "Try reloading the page or clearing cached browser data."
+            );
+          };
+
+          const prevOnRuntimeInitialized =
+            typeof mod.onRuntimeInitialized === "function" ? mod.onRuntimeInitialized : null;
+          mod.onRuntimeInitialized = function (...args) {
+            installEmscriptenPathCompat();
+            uiState.bootComplete = true;
+            updateStatus({
+              tone: "info",
+              badge: "Compiling Shaders",
+              title: "Initializing Renderer",
+              detail: "Runtime initialized. Compiling WebGPU shaders and loading startup menus.",
+              step: "Waiting for first rendered frame",
+              subdetail: "Keep this tab visible while the initial render pipeline warms up.",
+              progress: 0.88,
+              indeterminate: true,
+            });
+            if (prevOnRuntimeInitialized) {
+              return prevOnRuntimeInitialized.apply(this, args);
+            }
+          };
+
+          mod.preRun = Array.isArray(mod.preRun) ? mod.preRun : [];
+          mod.preRun.unshift(() => {
+            installEmscriptenPathCompat();
+          });
+
+          mod.postRun = Array.isArray(mod.postRun) ? mod.postRun : [];
+          mod.postRun.push(() => {
+            uiState.bootComplete = true;
+            setTimeout(() => {
+              if (!uiState.hasPresentedFrame && !uiState.fatal) {
+                markFirstFramePresented();
+              }
+            }, 8000);
+          });
+        }
+
+        async function bootstrap() {
+          try {
+            hookCanvasPresentation();
+            installWebGpuCompat();
+            installWgslShaderCompat();
+            installShaderCacheControls();
+            installSafeLocalFileShim();
+            installFetchCompat();
+            configureEmscriptenModule();
+
+            updateStatus({
+              tone: "info",
+              badge: "Checking WebGPU",
+              title: "Launching Rocket League",
+              detail: "Verifying WebGPU adapter and browser capabilities.",
+              step: "Step 1 of 4 • Browser check",
+              progress: 0.08,
+              indeterminate: true,
+            });
+
+            await checkBrowserEnvironment();
+
+            updateStatus({
+              tone: "info",
+              badge: "Loading Helpers",
+              title: "Loading Runtime Scripts",
+              detail: "Fetching virtual filesystem, networking bridge, and runtime modules.",
+              step: "Step 2 of 4 • Loading scripts",
+              progress: 0.18,
+              indeterminate: true,
+            });
+
+            const manifestPromise = fetchManifestSummary();
+
+            await loadScript(`${CDN_BASE}/uew_wisp.js`, "uew_wisp.js");
+            await loadScript(`${CDN_BASE}/uew_files.js`, "uew_files.js");
+
+            if (window.UEW_RL_FILES && typeof window.UEW_RL_FILES.configure === "function") {
+              window.UEW_RL_FILES.configure(DEFAULT_HOST_CONFIG);
+            }
+
+            const manifestInfo = await manifestPromise;
+            const manifestNote = manifestInfo
+              ? `Manifest indexed (${manifestInfo.fileCount.toLocaleString()} files, ${formatBytes(manifestInfo.totalBytes)} total catalog).`
+              : "On-demand asset streaming enabled.";
+
+            updateStatus({
+              tone: "info",
+              badge: "Downloading Engine",
+              title: "Loading Game Engine",
+              detail: "Downloading WebAssembly binary and initial package data.",
+              step: "Step 3 of 4 • Engine bootstrap",
+              subdetail: manifestNote,
+              progress: 0.28,
+              indeterminate: true,
+            });
+
+            await loadScript(`${CDN_BASE}/RocketLeague.js`, "RocketLeague.js");
+
+            updateStatus({
+              tone: "info",
+              badge: "Booting Engine",
+              title: "Initializing Game World",
+              detail: "Starting WebAssembly execution and preparing WebGPU pipelines.",
+              step: "Step 4 of 4 • Starting runtime",
+              subdetail: manifestNote,
+              progress: 0.62,
+              indeterminate: true,
+            });
+          } catch (error) {
+            console.error("[UEW][bootstrap]", error);
+            failBoot(
+              "Failed to Start Rocket League",
+              error && error.message ? error.message : String(error),
+              "Ensure WebGPU is supported and network access to cdn.jsdelivr.net is not blocked."
+            );
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bootstrap, { once: true });
+        } else {
+          bootstrap();
+        }
+      })();
+    </script>
+  </body>
+</html></template>
+
+    <!-- Wrapper Controller Script (Only manages the outer shell & iframe lifecycle) -->
+    <script>
+      (() => {
+        const portFrame = document.getElementById("port-frame");
+        const portTemplate = document.getElementById("untouched-port-source");
+        const eduDrawer = document.getElementById("edu-drawer");
+        const btnToggleNotes = document.getElementById("btn-toggle-notes");
+        const btnCloseNotes = document.getElementById("btn-close-notes");
+        const btnSoftReload = document.getElementById("btn-soft-reload");
+        const btnHardReload = document.getElementById("btn-hard-reload");
+        const confirmBanner = document.getElementById("reload-confirm-banner");
+        const btnCancelPurge = document.getElementById("btn-cancel-purge");
+        const btnConfirmPurge = document.getElementById("btn-confirm-purge");
+
+        let currentBlobUrl = null;
+
+        // Mounts the exact untouched port HTML into the isolated iframe
+        function mountUntouchedPort() {
+          if (!portFrame || !portTemplate) return;
+          if (currentBlobUrl) {
+            URL.revokeObjectURL(currentBlobUrl);
+            currentBlobUrl = null;
+          }
+          const rawHtml = portTemplate.innerHTML.trim();
+          const blob = new Blob([rawHtml], { type: "text/html" });
+          currentBlobUrl = URL.createObjectURL(blob);
+          portFrame.src = currentBlobUrl;
+        }
+
+        // Initial mount
+        mountUntouchedPort();
+
+        // Equation ticker cycling
+        const formulas = [
+          "r(t) = r₀ + v₀t + ½gt²",
+          "L = I · ω  (Angular Momentum)",
+          "J = ∫ F dt = Δp",
+          "v_f² = v_i² + 2aΔx",
+          "τ = r × F  (Torque Vector)",
+        ];
+        let formulaIdx = 0;
+        const formulaPill = document.getElementById("formula-pill");
+        const formulaText = document.getElementById("formula-text");
+        formulaPill?.addEventListener("click", () => {
+          formulaIdx = (formulaIdx + 1) % formulas.length;
+          if (formulaText) formulaText.textContent = formulas[formulaIdx];
+        });
+
+        // Toggle Educational Lab Notes Drawer
+        function toggleDrawer(forceOpen) {
+          if (!eduDrawer) return;
+          const isHidden = eduDrawer.classList.contains("hidden");
+          const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : isHidden;
+          if (shouldOpen) {
+            eduDrawer.classList.remove("hidden");
+            eduDrawer.classList.add("flex");
+          } else {
+            eduDrawer.classList.add("hidden");
+            eduDrawer.classList.remove("flex");
+          }
+        }
+
+        btnToggleNotes?.addEventListener("click", () => toggleDrawer());
+        btnCloseNotes?.addEventListener("click", () => toggleDrawer(false));
+
+        // Interactive Projectile Range Calculator
+        const angleSlider = document.getElementById("calc-angle");
+        const speedSlider = document.getElementById("calc-speed");
+        const angleVal = document.getElementById("calc-angle-val");
+        const speedVal = document.getElementById("calc-speed-val");
+        const heightOut = document.getElementById("calc-height");
+        const rangeOut = document.getElementById("calc-range");
+
+        function updateKinematicsCalc() {
+          if (!angleSlider || !speedSlider) return;
+          const deg = Number(angleSlider.value);
+          const v0 = Number(speedSlider.value);
+          const rad = (deg * Math.PI) / 180;
+          const g = 9.81;
+
+          const maxH = (v0 * v0 * Math.pow(Math.sin(rad), 2)) / (2 * g);
+          const range = (v0 * v0 * Math.sin(2 * rad)) / g;
+
+          if (angleVal) angleVal.textContent = `${deg}°`;
+          if (speedVal) speedVal.textContent = `${v0} m/s`;
+          if (heightOut) heightOut.textContent = `${maxH.toFixed(2)} m`;
+          if (rangeOut) rangeOut.textContent = `${range.toFixed(2)} m`;
+        }
+
+        angleSlider?.addEventListener("input", updateKinematicsCalc);
+        speedSlider?.addEventListener("input", updateKinematicsCalc);
+        updateKinematicsCalc();
+
+        // Soft Reload: Remounts the untouched iframe without reloading the educational shell
+        function performSoftReload() {
+          mountUntouchedPort();
+        }
+
+        // Hard Reload: Purges IndexedDB cache & shader keys, then reloads
+        async function performHardReload() {
+          try {
+            if (typeof indexedDB !== "undefined" && indexedDB.deleteDatabase) {
+              await new Promise((resolve) => {
+                const req = indexedDB.deleteDatabase("UEW_RL_IDB_CACHE_V2");
+                req.onsuccess = () => resolve();
+                req.onerror = () => resolve();
+                req.onblocked = () => resolve();
+              });
+            }
+            if (typeof localStorage !== "undefined") {
+              Object.keys(localStorage).forEach((k) => {
+                const lower = k.toLowerCase();
+                if (lower.includes("uew") || lower.includes("shader") || lower.includes("pipeline")) {
+                  localStorage.removeItem(k);
+                }
+              });
+            }
+          } catch (err) {
+            console.warn("[VectorLab] Cache purge warning:", err);
+          } finally {
+            window.location.reload();
+          }
+        }
+
+        btnSoftReload?.addEventListener("click", performSoftReload);
+        btnHardReload?.addEventListener("click", () => {
+          confirmBanner?.classList.remove("hidden");
+        });
+        btnCancelPurge?.addEventListener("click", () => {
+          confirmBanner?.classList.add("hidden");
+        });
+        btnConfirmPurge?.addEventListener("click", () => {
+          confirmBanner?.classList.add("hidden");
+          performHardReload();
+        });
+
+        // Keyboard shortcuts (Alt+R to reload frame, Alt+N to toggle notes)
+        window.addEventListener("keydown", (e) => {
+          if (e.altKey && e.key.toLowerCase() === "r") {
+            e.preventDefault();
+            performSoftReload();
+          } else if (e.altKey && e.key.toLowerCase() === "n") {
+            e.preventDefault();
+            toggleDrawer();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
